@@ -1,58 +1,70 @@
-type user = {
-    id: number,
-    name: string,
-    email: string
+type User = {
+    id: number;
+    name: string;
+    email: string;
 };
 
-const users: user[] = [
+const users: User[] = [
     {
         id: 1,
-        name: 'Miguel',
-        email: 'miguelzg1911@gmail.com'
+        name: "Miguel",
+        email: "miguelzg1911@gmail.com",
     },
     {
         id: 2,
-        name: 'Juan',
-        email: 'juan@gmail.com'
+        name: "Juan",
+        email: "juan@gmail.com",
     },
     {
         id: 3,
-        name: 'Andres',
-        email: 'andres@riwi.io'
-    }
+        name: "Andres",
+        email: "andres@riwi.io",
+    },
 ];
 
-function login(name:string, email:string){
+function register(name: string, email: string) {
     try {
-        const existingUser = users.find(u => u.name === name && u.email === email);
+        const userExists = users.find((user) => user.email === email);
 
-        if (existingUser){
-            console.log(`Bienvenido ${existingUser.name}, login exitoso`);
-
-            localStorage.setItem("userGuardado", JSON.stringify(existingUser));
+        if (userExists) {
+            throw new Error("El usuario ya existe");
         }
 
-    } catch (error) {
-        console.error('EL usuario no se encuentra');
-    }
-};
+        const newUser: User = {
+            id: users.length + 1,
+            name,
+            email,
+        };
 
-
-function register(name:string, email:string){
-    try {
-        let newUser: user = { id: users.length + 1, name, email };
         users.push(newUser);
-
         localStorage.setItem("userGuardado", JSON.stringify(newUser));
-        console.log(`Usuario registrado: ${newUser.name}, ${newUser.email}`);
+
+        console.log(`Usuario registrado correctamente: ${newUser.name}`);
 
     } catch (error) {
-        console.error('Error al registrar el usuario, intentalo de nuevo...');
+        console.error((error as Error).message);
+    }
+}
+
+function login(name: string, email: string) {
+    try {
+        const existingUser = users.find(
+            (user) => user.name === name && user.email === email
+        );
+
+        if (!existingUser) {
+            throw new Error("Usuario o email incorrectos");
+        }
+
+        localStorage.setItem("userGuardado", JSON.stringify(existingUser));
+        console.log(`Bienvenido ${existingUser.name}`);
+
+    } catch (error) {
+        console.error((error as Error).message);
     }
 }
 
 
-
-register();
-login('Miguel', 'miguelzg1911@gmail.com');
+register("Pedro", "pedro@gmail.com");
+login("Miguel", "miguelzg1911@gmail.com");
 
